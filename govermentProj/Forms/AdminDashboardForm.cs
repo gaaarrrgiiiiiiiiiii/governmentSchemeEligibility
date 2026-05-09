@@ -32,33 +32,73 @@ namespace govermentProj.Forms
 
         private void SetupUI()
         {
-            this.Text = "GovScheme - Admin Dashboard";
+            this.Text = "GovernS - Admin Dashboard";
             this.Size = new Size(1200, 800);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = ThemeManager.BackgroundColor;
             this.ForeColor = ThemeManager.ForegroundColor;
 
             // Sidebar
-            pnlSidebar = new Panel { Dock = DockStyle.Left, Width = 250, BackColor = ThemeManager.PanelColor };
+            pnlSidebar = new Panel { Dock = DockStyle.Left, Width = 240, BackColor = ThemeManager.BackgroundColor };
             this.Controls.Add(pnlSidebar);
 
             // Branding
-            var lblLogo = new Label { Text = "⚡ GovScheme", Font = new Font("Segoe UI", 16, FontStyle.Bold), ForeColor = ThemeManager.AccentColor, AutoSize = false, Size = new Size(250, 60), TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Top };
-            pnlSidebar.Controls.Add(lblLogo);
+            var pnlLogo = new Panel { Dock = DockStyle.Top, Height = 80, BackColor = Color.Transparent };
+            pnlLogo.Controls.Add(new Label
+            {
+                Text = "GS GovernS",
+                Font = new Font("Segoe UI", 16, FontStyle.Bold),
+                ForeColor = ThemeManager.AccentColor,
+                AutoSize = true,
+                Location = new Point(20, 25)
+            });
+            pnlSidebar.Controls.Add(pnlLogo);
+
+            var pnlUser = new Panel { Dock = DockStyle.Top, Height = 60, BackColor = Color.Transparent };
+            pnlUser.Controls.Add(new Label
+            {
+                Text = Program.CurrentUser.FullName,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                ForeColor = ThemeManager.ForegroundColor,
+                AutoSize = true,
+                Location = new Point(20, 5)
+            });
+            pnlUser.Controls.Add(new Label
+            {
+                Text = "ADMIN",
+                Font = new Font("Segoe UI", 8, FontStyle.Bold),
+                ForeColor = ThemeManager.AccentColor,
+                AutoSize = true,
+                Location = new Point(20, 30)
+            });
+            pnlSidebar.Controls.Add(pnlUser);
 
             // Sidebar Buttons
-            AddSidebarButton("Settings", "⚙ Settings", DockStyle.Bottom);
             AddSidebarButton("Reports", "📊 Reports", DockStyle.Top);
             AddSidebarButton("Citizens", "👥 All Citizens", DockStyle.Top);
             AddSidebarButton("Applications", "📝 Applications", DockStyle.Top);
             AddSidebarButton("Schemes", "📋 All Schemes", DockStyle.Top);
             AddSidebarButton("Overview", "🏠 Overview", DockStyle.Top);
+            
+            pnlUser.BringToFront();
+            pnlLogo.BringToFront();
 
-            var btnLogout = new Button { Text = "🚪 Logout", Dock = DockStyle.Bottom, Height = 50, FlatStyle = FlatStyle.Flat, ForeColor = Color.IndianRed, Cursor = Cursors.Hand };
-            btnLogout.FlatAppearance.BorderSize = 0;
-            btnLogout.Tag = "IgnoreTheme";
+            AddSidebarButton("Settings", "⚙ Settings", DockStyle.Bottom);
+
+            var pnlLogoutWrapper = new Panel { Dock = DockStyle.Bottom, Height = 60, Padding = new Padding(15, 5, 15, 5) };
+            var btnLogout = new govermentProj.UI.RoundedButton
+            {
+                Text = "🚪 Logout",
+                Dock = DockStyle.Fill,
+                BackColor = ThemeManager.PanelColor,
+                ForeColor = Color.IndianRed,
+                BorderRadius = 20,
+                Tag = "IgnoreTheme",
+                Cursor = Cursors.Hand
+            };
             btnLogout.Click += (s, e) => { new LoginForm().Show(); this.Hide(); };
-            pnlSidebar.Controls.Add(btnLogout);
+            pnlLogoutWrapper.Controls.Add(btnLogout);
+            pnlSidebar.Controls.Add(pnlLogoutWrapper);
 
             // Top Panel
             pnlTop = new Panel { Dock = DockStyle.Top, Height = 60, BackColor = ThemeManager.PanelColor };
@@ -83,13 +123,31 @@ namespace govermentProj.Forms
 
         private void AddSidebarButton(string name, string text, DockStyle dock)
         {
-            var btn = new Button { Name = "btn" + name, Text = "   " + text, Dock = dock, Height = 50, FlatStyle = FlatStyle.Flat, TextAlign = ContentAlignment.MiddleLeft, Font = new Font("Segoe UI", 11), Cursor = Cursors.Hand, Tag = "IgnoreTheme" };
-            btn.FlatAppearance.BorderSize = 0;
-            btn.ForeColor = ThemeManager.ForegroundColor;
-            btn.BackColor = ThemeManager.PanelColor;
+            var pnlWrapper = new Panel { Dock = dock, Height = 60, Padding = new Padding(15, 5, 15, 5) };
+            var btn = new govermentProj.UI.RoundedButton
+            {
+                Name = "btn" + name,
+                Text = text,
+                Dock = DockStyle.Fill,
+                BackColor = ThemeManager.PanelColor,
+                ForeColor = ThemeManager.ForegroundColor,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                BorderRadius = 25,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(10, 0, 0, 0),
+                Cursor = Cursors.Hand,
+                Tag = "IgnoreTheme"
+            };
             btn.Click += SidebarButton_Click;
-            pnlSidebar.Controls.Add(btn);
-            if (name == "Overview") currentBtn = btn; // Default
+            pnlWrapper.Controls.Add(btn);
+            pnlSidebar.Controls.Add(pnlWrapper);
+
+            if (name == "Overview") 
+            {
+                currentBtn = btn; // Default
+                btn.BackColor = ThemeManager.AccentColor;
+                btn.ForeColor = ThemeManager.IsDarkMode ? Color.Black : Color.White;
+            }
         }
 
         private void SidebarButton_Click(object sender, EventArgs e)

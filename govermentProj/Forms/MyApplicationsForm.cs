@@ -12,7 +12,7 @@ namespace OfflineGovSchemeSystem.Forms
     public partial class MyApplicationsForm : Form
     {
         private DataGridView dgv;
-        private Button btnRefresh, btnCertificate, btnWithdraw;
+        private Button btnRefresh, btnCertificate, btnWithdraw, btnExportPdf;
         private Label lblCount;
 
         public MyApplicationsForm()
@@ -33,25 +33,28 @@ namespace OfflineGovSchemeSystem.Forms
             var pnlTool = new Panel { Size = new Size(1100, 56), Dock = DockStyle.Top, BackColor = ThemeManager.PanelColor };
             this.Controls.Add(pnlTool);
 
-            btnRefresh = MakeBtn("↺ Refresh", new Point(20, 12), ThemeManager.SecondaryPanelColor);
+            btnRefresh = new govermentProj.UI.RoundedButton { Text = "↺ Refresh", Location = new Point(20, 12), Size = new Size(100, 32), BackColor = ThemeManager.SecondaryPanelColor, ForeColor = Color.White, Font = new Font("Segoe UI", 8), Tag = "IgnoreTheme", BorderRadius = 15 };
             btnRefresh.Click += (s, e) => LoadApplications();
             
-            btnCertificate = MakeBtn("🏅 View Certificate", new Point(130, 12), Color.SeaGreen);
-            btnCertificate.Size = new Size(130, 32);
+            btnCertificate = new govermentProj.UI.RoundedButton { Text = "🏅 View Certificate", Location = new Point(130, 12), Size = new Size(130, 32), BackColor = ThemeManager.AccentColor, ForeColor = Color.Black, Font = new Font("Segoe UI", 8, FontStyle.Bold), Tag = "IgnoreTheme", BorderRadius = 15 };
             btnCertificate.Click += BtnCertificate_Click;
 
-            btnWithdraw = MakeBtn("❌ Withdraw", new Point(270, 12), Color.IndianRed);
+            btnWithdraw = new govermentProj.UI.RoundedButton { Text = "❌ Withdraw", Location = new Point(270, 12), Size = new Size(100, 32), BackColor = Color.FromArgb(45, 20, 20), ForeColor = Color.FromArgb(239, 68, 68), Font = new Font("Segoe UI", 8, FontStyle.Bold), Tag = "IgnoreTheme", BorderRadius = 15 };
             btnWithdraw.Click += BtnWithdraw_Click;
             
-            pnlTool.Controls.AddRange(new Control[] { btnRefresh, btnCertificate, btnWithdraw });
+            btnExportPdf = new govermentProj.UI.RoundedButton { Text = "📄 Export PDF", Location = new Point(390, 12), Size = new Size(110, 32), BackColor = ThemeManager.AccentColor, ForeColor = Color.Black, Font = new Font("Segoe UI", 8, FontStyle.Bold), Tag = "IgnoreTheme", BorderRadius = 15 };
+            btnExportPdf.Click += BtnExportPdf_Click;
 
-            lblCount = new Label { Text = "Total Applications: 0", Font = new Font("Segoe UI", 9, FontStyle.Bold), ForeColor = ThemeManager.SecondaryTextColor, AutoSize = true, Location = new Point(900, 20) };
+            pnlTool.Controls.AddRange(new Control[] { btnRefresh, btnCertificate, btnWithdraw, btnExportPdf });
+
+            lblCount = new Label { Text = "Total Applications: 0", Font = new Font("Segoe UI", 9, FontStyle.Bold), ForeColor = ThemeManager.SecondaryTextColor, AutoSize = true, Location = new Point(900, 20), Anchor = AnchorStyles.Top | AnchorStyles.Right };
             pnlTool.Controls.Add(lblCount);
 
             dgv = new DataGridView
             {
                 Location = new Point(20, 76),
                 Size = new Size(1040, 552),
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 AllowUserToAddRows = false,
                 ReadOnly = true,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
@@ -108,6 +111,90 @@ namespace OfflineGovSchemeSystem.Forms
                 dgv.SelectedRows[0].Cells["scheme"].Value.ToString(),
                 dgv.SelectedRows[0].Cells["applied"].Value.ToString()
             ).Show();
+        }
+
+        private void BtnExportPdf_Click(object sender, EventArgs e)
+        {
+            if (dgv.Rows.Count == 0)
+            {
+                MessageBox.Show("No applications to export.");
+                return;
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "PDF Documents (*.pdf)|*.pdf", FileName = "MyApplications.pdf" })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    try
+                    {
+                        using (var pd = new System.Drawing.Printing.PrintDocument())
+                        {
+                            pd.PrinterSettings.PrinterName = "Microsoft Print to PDF";
+                            pd.PrinterSettings.PrintToFile = true;
+                            pd.PrinterSettings.PrintFileName = sfd.FileName;
+
+                            int rowIndex = 0;
+                            pd.PrintPage += (s, args) =>
+                            {
+                                Graphics g = args.Graphics;
+                                Font fontTitle = new Font("Segoe UI", 16, FontStyle.Bold);
+                                Font fontHeader = new Font("Segoe UI", 10, FontStyle.Bold);
+                                Font fontBody = new Font("Segoe UI", 9);
+                                Brush brush = Brushes.Black;
+
+                                int y = 50;
+                                g.DrawString("GovernS - My Applications", fontTitle, brush, 50, y);
+                                y += 40;
+                                
+                                g.DrawString($"Exported On: {DateTime.Now.ToString("g")}", fontBody, brush, 50, y);
+                                y += 30;
+
+                                // Draw table header
+                                int[] colX = { 50, 100, 350, 500, 620, 720 };
+                                string[] headers = { "ID", "Scheme Name", "Category", "Status", "Applied On" };
+                                for (int i = 0; i < headers.Length; i++)
+                                {
+                                    g.DrawString(headers[i], fontHeader, brush, colX[i], y);
+                                }
+                                y += 25;
+                                g.DrawLine(Pens.Black, 50, y, 800, y);
+                                y += 10;
+
+                                // Draw rows
+                                while (rowIndex < dgv.Rows.Count)
+                                {
+                                    DataGridViewRow row = dgv.Rows[rowIndex];
+                                    g.DrawString(row.Cells["id"].Value?.ToString(), fontBody, brush, colX[0], y);
+                                    
+                                    string schemeName = row.Cells["scheme"].Value?.ToString() ?? "";
+                                    if (schemeName.Length > 35) schemeName = schemeName.Substring(0, 32) + "...";
+                                    g.DrawString(schemeName, fontBody, brush, colX[1], y);
+                                    
+                                    g.DrawString(row.Cells["category"].Value?.ToString(), fontBody, brush, colX[2], y);
+                                    g.DrawString(row.Cells["status"].Value?.ToString(), fontBody, brush, colX[3], y);
+                                    g.DrawString(row.Cells["applied"].Value?.ToString(), fontBody, brush, colX[4], y);
+                                    
+                                    y += 25;
+                                    rowIndex++;
+                                    
+                                    if (y > args.PageBounds.Height - 100 && rowIndex < dgv.Rows.Count)
+                                    {
+                                        args.HasMorePages = true;
+                                        return;
+                                    }
+                                }
+                                args.HasMorePages = false;
+                            };
+                            pd.Print();
+                        }
+                        MessageBox.Show("PDF Exported Successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Error exporting PDF: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+            }
         }
 
         private void BtnWithdraw_Click(object sender, EventArgs e)

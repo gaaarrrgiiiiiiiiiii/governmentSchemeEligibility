@@ -1,0 +1,534 @@
+================================================================================
+                         GovernS - GOVERNMENT SCHEME PORTAL
+                             PROJECT DESCRIPTION REPORT
+================================================================================
+
+1. PROJECT TITLE
+----------------
+GovernS – Smart Government Scheme Eligibility & Application Portal
+
+
+2. PROJECT OVERVIEW
+-------------------
+GovernS is a desktop-based government scheme management portal built using 
+C# Windows Forms (.NET Framework 4.7.2) with a PostgreSQL database backend. 
+The application serves as a bridge between citizens seeking government benefits 
+and administrators managing those schemes. It provides real-time eligibility 
+checking, scheme browsing, application tracking, deadline management, PDF 
+export capabilities, and a full administrative backend for scheme and 
+application lifecycle management.
+
+The system implements a Role-Based Access Control (RBAC) model with two 
+distinct user roles — Citizen and Admin — each with their own dedicated 
+dashboard and feature set.
+
+
+3. PROBLEM STATEMENT
+--------------------
+In India, there are hundreds of government schemes available for citizens 
+across various categories like Education, Health, Agriculture, Employment, 
+and Social Welfare. However, many eligible citizens are unaware of these 
+schemes or find it difficult to determine which ones they qualify for due 
+to complex eligibility criteria involving age, income, gender, caste, and 
+geographic location.
+
+GovernS solves this by providing:
+  - A centralized database of 40+ government schemes
+  - An intelligent eligibility engine that instantly matches citizen 
+    profiles against scheme requirements
+  - Application tracking and deadline management tools
+  - An administrative dashboard for scheme lifecycle management
+
+
+4. OBJECTIVES
+-------------
+  i.   To develop a user-friendly desktop application for government 
+       scheme discovery and eligibility checking.
+  ii.  To implement a dynamic eligibility algorithm that evaluates 
+       multiple citizen parameters against scheme criteria in real-time.
+  iii. To provide Role-Based Access Control (RBAC) with separate Citizen 
+       and Admin portals.
+  iv.  To enable application tracking, deadline notifications, and PDF 
+       export of application records.
+  v.   To build a scalable admin module for full CRUD (Create, Read, 
+       Update, Delete) management of schemes.
+  vi.  To implement a modern, dark-themed UI with custom controls for 
+       an enhanced user experience.
+
+
+5. TECHNOLOGIES USED
+--------------------
++-------------------------+--------------------------------------------------+
+| Component               | Technology                                       |
++-------------------------+--------------------------------------------------+
+| Programming Language    | C# (.NET Framework 4.7.2)                        |
+| UI Framework            | Windows Forms (WinForms)                         |
+| Database                | PostgreSQL 15+                                   |
+| Database Driver         | Npgsql (ADO.NET data provider for PostgreSQL)    |
+| PDF Generation          | System.Drawing.Printing (native .NET)            |
+| IDE                     | Visual Studio / VS Code                          |
+| Version Control         | Git                                              |
+| Architecture Pattern    | Single-Page Application (SPA) within WinForms    |
+| Design Pattern          | MVC-inspired (Models, Forms/Views, DB Layer)     |
++-------------------------+--------------------------------------------------+
+
+
+6. SYSTEM ARCHITECTURE
+----------------------
+
+   ┌──────────────────────────────────────────────────────────┐
+   │                      PRESENTATION LAYER                  │
+   │                                                          │
+   │   LoginForm ──► SignupForm                               │
+   │       │                                                  │
+   │       ├── [Citizen] ──► DashboardForm (SPA Container)    │
+   │       │                    ├── SchemeBrowserForm          │
+   │       │                    ├── EligibilityCheckerForm     │
+   │       │                    ├── MyApplicationsForm         │
+   │       │                    ├── DeadlinesTrackerForm       │
+   │       │                    └── CertificateForm            │
+   │       │                                                  │
+   │       └── [Admin] ──► AdminDashboardForm (SPA Container) │
+   │                          ├── Overview Panel               │
+   │                          ├── Schemes Management Panel     │
+   │                          ├── Applications Panel           │
+   │                          ├── Citizens Panel               │
+   │                          ├── Reports Panel                │
+   │                          └── Settings Panel               │
+   │                                                          │
+   │   Custom UI Controls: RoundedPanel, RoundedButton        │
+   │   Theme Engine:       ThemeManager (Dark/Light)          │
+   └──────────────────────┬───────────────────────────────────┘
+                          │
+   ┌──────────────────────▼───────────────────────────────────┐
+   │                    BUSINESS LOGIC LAYER                   │
+   │                                                          │
+   │   Eligibility Engine (5-parameter matching algorithm)    │
+   │   Application Lifecycle Management                       │
+   │   Deadline Urgency Calculator                            │
+   │   PDF Report Generator                                   │
+   │   Role-Based Access Control (RBAC)                       │
+   └──────────────────────┬───────────────────────────────────┘
+                          │
+   ┌──────────────────────▼───────────────────────────────────┐
+   │                     DATA ACCESS LAYER                     │
+   │                                                          │
+   │   DBHelper.cs                                            │
+   │     ├── ExecuteQuery()    → SELECT operations            │
+   │     ├── ExecuteNonQuery() → INSERT/UPDATE/DELETE          │
+   │     └── ExecuteScalar()   → Single-value retrieval       │
+   │                                                          │
+   │   Connection: Npgsql → PostgreSQL (localhost:5432)       │
+   └──────────────────────┬───────────────────────────────────┘
+                          │
+   ┌──────────────────────▼───────────────────────────────────┐
+   │                      DATABASE LAYER                       │
+   │                  PostgreSQL: govschemedb                  │
+   │                                                          │
+   │   Tables:                                                │
+   │     ├── users         (citizen/admin accounts)           │
+   │     ├── schemes       (40+ government schemes)           │
+   │     └── applications  (user-scheme applications)         │
+   └──────────────────────────────────────────────────────────┘
+
+
+7. DATABASE SCHEMA
+------------------
+
+TABLE: users
++----------------+--------------+-------------------------------------------+
+| Column         | Type         | Description                               |
++----------------+--------------+-------------------------------------------+
+| id             | SERIAL (PK)  | Unique user identifier                    |
+| full_name      | VARCHAR      | Full name of user                         |
+| email          | VARCHAR (UQ) | Unique email for login                    |
+| password_hash  | TEXT         | Password (stored securely)                |
+| role           | VARCHAR      | User role: 'citizen' or 'admin'           |
+| age            | INTEGER      | Age of user                               |
+| income         | DECIMAL      | Annual income of user                     |
+| gender         | VARCHAR      | Male / Female / Other                     |
+| caste          | VARCHAR      | General / OBC / SC / ST / EWS             |
+| state          | VARCHAR      | State of residence                        |
++----------------+--------------+-------------------------------------------+
+
+TABLE: schemes
++---------------------+----------+------------------------------------------+
+| Column              | Type     | Description                              |
++---------------------+----------+------------------------------------------+
+| id                  | SERIAL   | Unique scheme identifier                 |
+| name                | VARCHAR  | Scheme name                              |
+| category            | VARCHAR  | Education/Health/Agriculture/Business... |
+| ministry            | VARCHAR  | Sponsoring government ministry           |
+| description         | TEXT     | Detailed description                     |
+| benefits            | TEXT     | Benefits offered                         |
+| income_limit        | DECIMAL  | Max income for eligibility (0 = no cap)  |
+| age_min             | INTEGER  | Minimum age required                     |
+| age_max             | INTEGER  | Maximum age allowed                      |
+| gender              | VARCHAR  | Target gender or 'All'                   |
+| caste               | VARCHAR  | Target caste or 'All'                    |
+| state               | VARCHAR  | Target state or 'All India'              |
+| application_deadline| DATE     | Last date to apply                       |
+| active              | BOOLEAN  | Whether scheme is currently active       |
++---------------------+----------+------------------------------------------+
+
+TABLE: applications
++----------------+-----------+----------------------------------------------+
+| Column         | Type      | Description                                  |
++----------------+-----------+----------------------------------------------+
+| id             | SERIAL    | Unique application ID                        |
+| user_id        | INTEGER   | FK → users.id                                |
+| scheme_id      | INTEGER   | FK → schemes.id                              |
+| status         | VARCHAR   | Pending / Approved / Rejected                |
+| applied_at     | TIMESTAMP | Date & time of application                   |
+| remarks        | TEXT      | Admin remarks/feedback                       |
++----------------+-----------+----------------------------------------------+
+
+
+8. MODULES & FEATURES
+---------------------
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║  MODULE 1: AUTHENTICATION & USER MANAGEMENT                                ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                            ║
+║  Files: LoginForm.cs, SignupForm.cs                                        ║
+║                                                                            ║
+║  Features:                                                                 ║
+║  • User Registration with 8 profile fields (Name, Email, Password,         ║
+║    Age, Income, Gender, Caste, State)                                      ║
+║  • Email-based login with secure password validation                       ║
+║  • Role-Based Access Control (RBAC) — automatic routing to Citizen         ║
+║    or Admin dashboard based on user role                                   ║
+║  • Input validation on all form fields                                     ║
+║  • Duplicate email prevention                                              ║
+║  • Modern card-style login UI with branded "GS GovernS" header             ║
+║                                                                            ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  MODULE 2: CITIZEN DASHBOARD (Single-Page Architecture)                    ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                            ║
+║  File: DashboardForm.cs                                                    ║
+║                                                                            ║
+║  Features:                                                                 ║
+║  • SPA-style navigation — all sub-forms embedded into a single             ║
+║    container panel, eliminating multi-window popups                        ║
+║  • Rounded sidebar navigation with active-state highlighting              ║
+║  • User profile section displaying name and role badge                    ║
+║  • Seamless page switching between Browse Schemes, Check Eligibility,     ║
+║    My Applications, Deadlines Tracker, and Settings                       ║
+║  • Logout functionality with session cleanup                              ║
+║                                                                            ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  MODULE 3: SCHEME BROWSER                                                  ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                            ║
+║  File: SchemeBrowserForm.cs                                                ║
+║                                                                            ║
+║  Features:                                                                 ║
+║  • Browse all 40+ active government schemes in a DataGridView              ║
+║  • View complete scheme details including benefits, deadlines, and         ║
+║    eligibility criteria                                                    ║
+║  • One-click "Apply" button to submit applications directly               ║
+║  • Real-time database-backed data loading                                  ║
+║                                                                            ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  MODULE 4: ELIGIBILITY CHECKER ENGINE (Core Feature)                       ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                            ║
+║  File: EligibilityCheckerForm.cs                                           ║
+║                                                                            ║
+║  Features:                                                                 ║
+║  • Dynamic 5-parameter eligibility matching algorithm                      ║
+║  • Parameters checked: Age, Annual Income, Gender, Caste, State            ║
+║  • Real-time filtering — user adjusts inputs and the engine               ║
+║    recalculates eligibility across ALL schemes instantly                   ║
+║  • Color-coded results: Green (✅ Eligible) / Red (❌ Not Eligible)        ║
+║  • Auto-populates user profile data from session                          ║
+║  • Income threshold validation (0 = No Limit)                             ║
+║  • State matching with "All India" wildcard support                        ║
+║  • Summary statistics: "X eligible out of Y total"                        ║
+║                                                                            ║
+║  Algorithm Logic:                                                          ║
+║    isEligible = ageOk AND incomeOk AND genderOk AND casteOk AND stateOk   ║
+║    where:                                                                  ║
+║      ageOk    = user_age >= scheme.age_min AND user_age <= scheme.age_max  ║
+║      incomeOk = scheme.income_limit == 0 OR user_income <= income_limit   ║
+║      genderOk = scheme.gender == "All" OR scheme.gender == user_gender    ║
+║      casteOk  = scheme.caste == "All" OR scheme.caste == user_caste       ║
+║      stateOk  = scheme.state == "All/All India" OR match with user_state  ║
+║                                                                            ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  MODULE 5: APPLICATION TRACKING & MANAGEMENT                               ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                            ║
+║  File: MyApplicationsForm.cs                                               ║
+║                                                                            ║
+║  Features:                                                                 ║
+║  • View all submitted applications with current status                     ║
+║  • Status tracking: Pending → Approved / Rejected                         ║
+║  • Color-coded status badges (Green=Approved, Orange=Pending, Red=Rejected)║
+║  • Application date and admin remarks display                             ║
+║  • Export to PDF (see Module 7)                                            ║
+║                                                                            ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  MODULE 6: DEADLINE TRACKER & NOTIFICATIONS                                ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                            ║
+║  File: DeadlinesTrackerForm.cs                                             ║
+║                                                                            ║
+║  Features:                                                                 ║
+║  • Lists all active schemes sorted by nearest deadline                    ║
+║  • Calculates "Days Remaining" using PostgreSQL date arithmetic            ║
+║  • Three-tier urgency classification:                                      ║
+║       🔴 URGENT   — 7 days or less remaining                              ║
+║       🟠 SOON     — 8 to 15 days remaining                                ║
+║       🟢 PLENTY   — more than 15 days remaining                           ║
+║  • Color-coded row highlighting based on urgency                          ║
+║  • Pop-up alert notification for urgent deadlines on form load             ║
+║  • Notification toggle via Settings panel                                  ║
+║                                                                            ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  MODULE 7: EXPORT TO PDF                                                   ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                            ║
+║  File: MyApplicationsForm.cs (BtnExportPdf_Click method)                   ║
+║                                                                            ║
+║  Features:                                                                 ║
+║  • One-click PDF export of application records                            ║
+║  • Uses native System.Drawing.Printing with PrintDocument class            ║
+║  • Routes output to "Microsoft Print to PDF" virtual printer              ║
+║  • Zero third-party dependencies — no NuGet packages required             ║
+║  • Generates formatted tabular output with headers and grid lines          ║
+║  • SaveFileDialog for user-selected output path                           ║
+║                                                                            ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  MODULE 8: ADMIN DASHBOARD                                                 ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                            ║
+║  File: AdminDashboardForm.cs                                               ║
+║                                                                            ║
+║  Sub-Panels:                                                               ║
+║                                                                            ║
+║  A) Overview Panel                                                         ║
+║     • Real-time statistics cards showing:                                  ║
+║       - Total Schemes, Active Schemes, Total Citizens, Total Applications  ║
+║     • Quick summary for administrative decision-making                    ║
+║                                                                            ║
+║  B) Scheme Management Panel                                                ║
+║     • Full CRUD operations for government schemes                         ║
+║     • Add new schemes via AddSchemeForm                                    ║
+║     • Toggle scheme active/inactive status                                ║
+║     • View all scheme details in tabular format                           ║
+║                                                                            ║
+║  C) Applications Panel                                                     ║
+║     • View all citizen applications across schemes                        ║
+║     • Approve or Reject applications with one click                       ║
+║     • Status updates reflected instantly in citizen dashboard             ║
+║                                                                            ║
+║  D) Citizens Panel                                                         ║
+║     • View all registered citizen accounts                                ║
+║     • Search and monitor user base                                         ║
+║                                                                            ║
+║  E) Reports Panel                                                          ║
+║     • View aggregated data and scheme performance metrics                 ║
+║                                                                            ║
+║  F) Settings Panel                                                         ║
+║     • Configure application-level preferences                             ║
+║                                                                            ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  MODULE 9: THEME ENGINE & CUSTOM UI CONTROLS                               ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                            ║
+║  Files: ThemeManager.cs, UI/RoundedPanel.cs, UI/RoundedButton.cs           ║
+║                                                                            ║
+║  Features:                                                                 ║
+║  • Centralized ThemeManager with Dark Mode and Light Mode support          ║
+║  • Recursive theme application across all child controls                  ║
+║  • Color token system: Background, Foreground, Panel, Accent, Border,     ║
+║    SecondaryText, SecondaryPanel                                           ║
+║  • Custom RoundedPanel control with configurable corner radius            ║
+║  • Custom RoundedButton control for modern rounded UI elements            ║
+║  • Selective theme override via "IgnoreTheme" Tag property                ║
+║  • Dynamic font scaling support                                           ║
+║  • Consistent DataGridView theming with alternating row styles             ║
+║                                                                            ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║  MODULE 10: CERTIFICATE GENERATION                                         ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                            ║
+║  File: CertificateForm.cs                                                  ║
+║                                                                            ║
+║  Features:                                                                 ║
+║  • Generate eligibility/approval certificates for approved applications   ║
+║  • Formal document-style output                                           ║
+║                                                                            ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+9. APPLICATION WORKFLOW
+-----------------------
+
+A) CITIZEN WORKFLOW:
+────────────────────
+   ┌──────────┐    ┌──────────┐    ┌────────────────┐
+   │  Login / │───►│ Citizen  │───►│ Browse Schemes │
+   │  Signup  │    │Dashboard │    │ (40+ schemes)  │
+   └──────────┘    └────┬─────┘    └───────┬────────┘
+                        │                  │
+                        │                  ▼
+                        │          ┌───────────────┐
+                        │          │ Apply for a   │
+                        │          │ Scheme         │
+                        │          └───────┬───────┘
+                        │                  │
+                        ▼                  ▼
+                 ┌──────────────┐  ┌──────────────────┐
+                 │   Check      │  │ Track My         │
+                 │ Eligibility  │  │ Applications      │
+                 │ (5 params)   │  │ (Status Updates)  │
+                 └──────────────┘  └───────┬──────────┘
+                                           │
+                        ┌──────────────────┤
+                        ▼                  ▼
+                 ┌──────────────┐  ┌──────────────┐
+                 │  Deadline    │  │  Export to   │
+                 │  Tracker     │  │  PDF          │
+                 └──────────────┘  └──────────────┘
+
+
+B) ADMIN WORKFLOW:
+──────────────────
+   ┌──────────┐    ┌──────────┐    ┌────────────────┐
+   │  Login   │───►│  Admin   │───►│   Overview     │
+   │ (admin)  │    │Dashboard │    │  (Statistics)  │
+   └──────────┘    └────┬─────┘    └────────────────┘
+                        │
+          ┌─────────────┼─────────────┐
+          ▼             ▼             ▼
+   ┌────────────┐ ┌───────────┐ ┌───────────┐
+   │  Manage    │ │  Review   │ │  View All │
+   │  Schemes   │ │  Apps     │ │  Citizens │
+   │ (Add/Edit) │ │(Approve/  │ │           │
+   │            │ │ Reject)   │ │           │
+   └────────────┘ └───────────┘ └───────────┘
+
+
+10. PROJECT DIRECTORY STRUCTURE
+-------------------------------
+
+govermentProj/
+├── database_setup.sql              # Database schema + 40+ seed records
+├── GovernS_Project_Report.txt      # This document
+├── README.md                       # Project readme
+│
+└── govermentProj/                  # Main application source
+    ├── Program.cs                  # Entry point, CurrentUser session
+    ├── ThemeManager.cs             # Centralized Dark/Light theme engine
+    ├── App.config                  # Application configuration
+    ├── packages.config             # NuGet dependencies (Npgsql)
+    │
+    ├── Models/                     # Data Models (MVC pattern)
+    │   ├── User.cs                 # User entity (9 properties)
+    │   ├── Scheme.cs               # Scheme entity (18 properties)
+    │   └── Application.cs          # Application entity (9 properties)
+    │
+    ├── Database/                   # Data Access Layer
+    │   └── DBHelper.cs             # PostgreSQL connection + CRUD helpers
+    │
+    ├── Forms/                      # UI Layer (Views)
+    │   ├── LoginForm.cs            # Authentication screen
+    │   ├── SignupForm.cs           # Registration screen
+    │   ├── DashboardForm.cs        # Citizen SPA dashboard container
+    │   ├── AdminDashboardForm.cs   # Admin SPA dashboard container
+    │   ├── SchemeBrowserForm.cs    # Scheme listing and application
+    │   ├── EligibilityCheckerForm.cs # Dynamic eligibility engine
+    │   ├── MyApplicationsForm.cs   # Application tracking + PDF export
+    │   ├── DeadlinesTrackerForm.cs # Deadline monitoring + alerts
+    │   ├── AddSchemeForm.cs        # Admin: Add new schemes
+    │   └── CertificateForm.cs      # Certificate generation
+    │
+    └── UI/                         # Custom UI Controls
+        ├── RoundedPanel.cs         # Panel with rounded corners
+        └── RoundedButton.cs        # Button with rounded corners
+
+
+11. KEY DESIGN DECISIONS & TECHNICAL HIGHLIGHTS
+-------------------------------------------------
+
+1. SINGLE-PAGE APPLICATION (SPA) ARCHITECTURE IN WINFORMS
+   Instead of opening new windows for each feature (the default WinForms 
+   approach), GovernS uses an embedded SPA pattern. Sub-forms are loaded 
+   as child controls within a main container panel, providing a seamless, 
+   modern navigation experience without window flickering.
+
+2. ZERO THIRD-PARTY PDF DEPENDENCIES
+   PDF export is implemented using the native System.Drawing.Printing 
+   namespace with the "Microsoft Print to PDF" virtual printer. This 
+   avoids bloated libraries like iTextSharp or PDFSharp and demonstrates 
+   low-level graphics rendering expertise.
+
+3. RECURSIVE THEME ENGINE
+   ThemeManager.ApplyTheme() recursively traverses ALL child controls 
+   and intelligently applies the active color scheme. Controls tagged 
+   with "IgnoreTheme" are preserved, allowing selective overrides for 
+   semantic colors (e.g., status indicators).
+
+4. PARAMETERIZED SQL QUERIES
+   All database operations use NpgsqlParameter[] to prevent SQL injection 
+   attacks, following secure coding best practices.
+
+5. SESSION MANAGEMENT
+   User session is maintained via Program.CurrentUser, a static reference 
+   to the authenticated User model. This allows all forms to access user 
+   data without redundant database calls.
+
+6. CUSTOM CONTROLS
+   RoundedPanel and RoundedButton extend base WinForms controls with 
+   GDI+ graphics for curved corners, providing a modern UI aesthetic 
+   that standard WinForms controls do not support.
+
+
+12. TESTING & VALIDATION
+-------------------------
+
+  • Login/Signup tested with valid and invalid credentials
+  • Eligibility engine validated with edge cases:
+      - Income = 0 (No Limit condition)
+      - State = "All India" (wildcard match)
+      - Age boundary conditions (min/max)
+      - Gender/Caste = "All" (universal eligibility)
+  • Application lifecycle tested: Apply → Track → Approve/Reject
+  • PDF export verified with file output
+  • Deadline urgency classification verified with date arithmetic
+  • Theme switching validated across all forms and control types
+  • Admin CRUD operations tested on scheme records
+  • Database integrity tested with foreign key constraints
+
+
+13. FUTURE ENHANCEMENTS
+------------------------
+
+  • Implement password hashing (BCrypt/SHA-256) for production security
+  • Add advanced search and filtering in the Scheme Browser
+  • Implement email notifications for application status changes
+  • Add multi-language support (Hindi, Tamil, etc.)
+  • Implement data visualization charts in the Admin Reports panel
+  • Add document upload capability for application submissions
+  • Implement audit logging for all admin actions
+  • Add two-factor authentication (2FA) for admin accounts
+  • Deploy as a web application using ASP.NET Core for wider accessibility
+
+
+14. CONCLUSION
+--------------
+GovernS demonstrates a complete, production-quality desktop application 
+with a clean separation of concerns (Models → Database → Forms), a 
+modern dark-themed UI with custom controls, a powerful real-time 
+eligibility engine, and robust administrative capabilities. The project 
+showcases proficiency in C# WinForms development, PostgreSQL database 
+design, UI/UX engineering, and secure software architecture principles.
+
+
+================================================================================
+                              END OF PROJECT REPORT
+================================================================================

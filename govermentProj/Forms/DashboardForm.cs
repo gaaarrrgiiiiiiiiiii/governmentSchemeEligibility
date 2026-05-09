@@ -6,6 +6,7 @@ using System;
 using System.Data;
 using System.Drawing;
 using System.Windows.Forms;
+using govermentProj.UI;
 
 namespace OfflineGovSchemeSystem.Forms
 {
@@ -36,7 +37,7 @@ namespace OfflineGovSchemeSystem.Forms
 
         private void SetupUI()
         {
-            this.Text = "GovScheme - Citizen Dashboard";
+            this.Text = "GovernS - Citizen Dashboard";
             this.Size = new Size(1280, 800);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = ThemeManager.BackgroundColor;
@@ -57,75 +58,79 @@ namespace OfflineGovSchemeSystem.Forms
             pnlSidebar = new Panel
             {
                 Dock = DockStyle.Left,
-                Width = 260,
-                BackColor = ThemeManager.PanelColor
+                Width = 240,
+                BackColor = ThemeManager.BackgroundColor // Use main background for a seamless look
             };
             this.Controls.Add(pnlSidebar);
 
-            // Bottom Area (White/Dark Panel)
-            var pnlBottom = new Panel { Dock = DockStyle.Bottom, Height = 220, BackColor = ThemeManager.PanelColor };
-            pnlSidebar.Controls.Add(pnlBottom);
+            var pnlLogo = new Panel { Dock = DockStyle.Top, Height = 80, BackColor = Color.Transparent };
+            pnlLogo.Controls.Add(new Label
+            {
+                Text = "GS GovernS",
+                Font = new Font("Segoe UI", 16, FontStyle.Bold),
+                ForeColor = ThemeManager.AccentColor,
+                AutoSize = true,
+                Location = new Point(20, 25)
+            });
+            pnlSidebar.Controls.Add(pnlLogo);
 
-            // Logo (Bottom-most)
-            var pnlLogo = new Panel { Dock = DockStyle.Bottom, Height = 80, BackColor = Color.Transparent };
-            pnlLogo.Controls.Add(new Label { Text = "⚡ GovScheme", Font = new Font("Segoe UI", 16, FontStyle.Bold), ForeColor = ThemeManager.ForegroundColor, AutoSize = true, Location = new Point(20, 25) });
-            pnlBottom.Controls.Add(pnlLogo); pnlLogo.BringToFront();
-
-            // Logout (Above Logo)
-            var btnLogout = new Button { Text = "   🚪 Logout", Dock = DockStyle.Bottom, Height = 45, FlatStyle = FlatStyle.Flat, ForeColor = Color.IndianRed, Font = new Font("Segoe UI", 10, FontStyle.Bold), Cursor = Cursors.Hand, TextAlign = ContentAlignment.MiddleLeft, Tag = "IgnoreTheme" };
-            btnLogout.FlatAppearance.BorderSize = 0;
-            btnLogout.Click += (s, e) => { new LoginForm().Show(); this.Hide(); };
-            pnlBottom.Controls.Add(btnLogout); btnLogout.BringToFront();
-
-            // Settings (Above Logout)
-            var btnSettings = new Button { Text = "   ⚙ Settings", Tag = "IgnoreTheme,settings", Dock = DockStyle.Bottom, Height = 45, FlatStyle = FlatStyle.Flat, ForeColor = ThemeManager.ForegroundColor, Font = new Font("Segoe UI", 10, FontStyle.Bold), Cursor = Cursors.Hand, TextAlign = ContentAlignment.MiddleLeft };
-            btnSettings.FlatAppearance.BorderSize = 0;
-            btnSettings.Click += NavBtn_Click;
-            pnlBottom.Controls.Add(btnSettings); btnSettings.BringToFront();
-
-            // User Info (Top of bottom area)
+            // User Info
             var pnlUser = new Panel { Dock = DockStyle.Top, Height = 50, BackColor = Color.Transparent };
             pnlUser.Controls.Add(new Label { Text = Program.CurrentUser.FullName, Font = new Font("Segoe UI", 12, FontStyle.Bold), ForeColor = ThemeManager.ForegroundColor, AutoSize = true, Location = new Point(20, 5) });
             pnlUser.Controls.Add(new Label { Text = "CITIZEN", Font = new Font("Segoe UI", 8, FontStyle.Bold), ForeColor = ThemeManager.SecondaryTextColor, AutoSize = true, Location = new Point(20, 28) });
-            pnlBottom.Controls.Add(pnlUser); pnlUser.BringToFront();
+            pnlSidebar.Controls.Add(pnlUser);
 
-            // Top Area (Blue Nav Menu)
-            var pnlNav = new Panel { Dock = DockStyle.Fill, BackColor = ThemeManager.AccentColor };
-            pnlSidebar.Controls.Add(pnlNav); pnlNav.BringToFront();
+            AddNavButton("⏳ Deadlines Tracker", "deadlines", DockStyle.Top);
+            AddNavButton("📁 My Applications", "applications", DockStyle.Top);
+            AddNavButton("✅ Check Eligibility", "eligibility", DockStyle.Top);
+            AddNavButton("📋 Browse Schemes", "schemes", DockStyle.Top);
+            AddNavButton("🏠 Overview", "overview", DockStyle.Top);
+            
+            pnlUser.BringToFront();
+            pnlLogo.BringToFront();
 
-            AddNavButton(pnlNav, "🏠 Overview", "overview");
-            AddNavButton(pnlNav, "📋 Browse Schemes", "schemes");
-            AddNavButton(pnlNav, "✅ Check Eligibility", "eligibility");
-            AddNavButton(pnlNav, "📁 My Applications", "applications");
-            AddNavButton(pnlNav, "⏳ Deadlines Tracker", "deadlines");
+            AddNavButton("⚙ Settings", "settings", DockStyle.Bottom);
+
+            var pnlLogoutWrapper = new Panel { Dock = DockStyle.Bottom, Height = 60, Padding = new Padding(15, 5, 15, 5) };
+            var btnLogout = new RoundedButton
+            {
+                Text = "🚪 Logout",
+                Dock = DockStyle.Fill,
+                BackColor = ThemeManager.PanelColor,
+                ForeColor = Color.IndianRed,
+                BorderRadius = 20,
+                Tag = "IgnoreTheme"
+            };
+            btnLogout.Click += (s, e) => { new LoginForm().Show(); this.Hide(); };
+            pnlLogoutWrapper.Controls.Add(btnLogout);
+            pnlSidebar.Controls.Add(pnlLogoutWrapper);
         }
 
-        private void AddNavButton(Panel parent, string text, string tag)
+        private void AddNavButton(string text, string tag, DockStyle dock)
         {
-            var btn = new Button
+            var pnlWrapper = new Panel { Dock = dock, Height = 60, Padding = new Padding(15, 5, 15, 5) };
+            var btn = new RoundedButton
             {
-                Text = "   " + text,
+                Text = text,
                 Tag = tag,
-                Dock = DockStyle.Top,
-                Height = 55,
-                BackColor = Color.Transparent,
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 11, FontStyle.Bold),
-                Cursor = Cursors.Hand,
-                TextAlign = ContentAlignment.MiddleLeft
+                Dock = DockStyle.Fill,
+                BackColor = ThemeManager.PanelColor,
+                ForeColor = ThemeManager.ForegroundColor,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                BorderRadius = 25,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(10, 0, 0, 0)
             };
             btn.Tag = "IgnoreTheme," + tag;
-            btn.FlatAppearance.BorderSize = 0;
             btn.Click += NavBtn_Click;
-            parent.Controls.Add(btn);
-            btn.BringToFront();
+            pnlWrapper.Controls.Add(btn);
+            pnlSidebar.Controls.Add(pnlWrapper);
 
             if (tag == "overview")
             {
                 btnActive = btn;
-                btn.BackColor = Color.FromArgb(40, 0, 0, 0);
-                btn.ForeColor = Color.White;
+                btn.BackColor = ThemeManager.AccentColor;
+                btn.ForeColor = ThemeManager.IsDarkMode ? Color.Black : Color.White;
             }
         }
 
@@ -149,16 +154,8 @@ namespace OfflineGovSchemeSystem.Forms
                 }
             }
             
-            if (tag == "settings")
-            {
-                btn.BackColor = ThemeManager.SecondaryPanelColor;
-                btn.ForeColor = ThemeManager.ForegroundColor;
-            }
-            else
-            {
-                btn.BackColor = Color.FromArgb(40, 0, 0, 0);
-                btn.ForeColor = Color.White;
-            }
+            btn.BackColor = ThemeManager.AccentColor;
+            btn.ForeColor = ThemeManager.IsDarkMode ? Color.Black : Color.White;
             btnActive = btn;
 
             // Handle external forms via embedding
@@ -207,7 +204,8 @@ namespace OfflineGovSchemeSystem.Forms
             {
                 Dock = DockStyle.Top,
                 Height = 80,
-                BackColor = ThemeManager.BackgroundColor
+                BackColor = ThemeManager.BackgroundColor,
+                Tag = "IgnoreTheme"
             };
             this.Controls.Add(pnlTopBar);
 
@@ -230,12 +228,13 @@ namespace OfflineGovSchemeSystem.Forms
             {
                 Dock = DockStyle.Fill,
                 BackColor = ThemeManager.BackgroundColor,
-                AutoScroll = true
+                AutoScroll = true,
+                Tag = "IgnoreTheme"
             };
             this.Controls.Add(pnlContent);
 
-            pnlOverview = new Panel { Dock = DockStyle.Fill, Visible = true, AutoScroll = true };
-            pnlSettings = new Panel { Dock = DockStyle.Fill, Visible = false };
+            pnlOverview = new Panel { Dock = DockStyle.Fill, Visible = true, AutoScroll = true, BackColor = Color.Transparent, Tag = "IgnoreTheme" };
+            pnlSettings = new Panel { Dock = DockStyle.Fill, Visible = false, BackColor = Color.Transparent, Tag = "IgnoreTheme" };
 
             pnlContent.Controls.Add(pnlOverview);
             pnlContent.Controls.Add(pnlSettings);
@@ -262,17 +261,22 @@ namespace OfflineGovSchemeSystem.Forms
 
             int progress = (int)((completedFields / 7.0) * 100);
 
-            Panel pnlProfile = new Panel { Location = new Point(40, currentY), Size = new Size(960, 100), BackColor = ThemeManager.PanelColor };
+            RoundedPanel pnlProfile = new RoundedPanel { Location = new Point(30, currentY), Size = new Size(960, 80), BackColor = ThemeManager.PanelColor, BorderRadius = 30 };
             pnlOverview.Controls.Add(pnlProfile);
             
-            pnlProfile.Controls.Add(new Label { Text = "Profile Completion", Font = new Font("Segoe UI", 12, FontStyle.Bold), Location = new Point(25, 20), AutoSize = true });
+            pnlProfile.Controls.Add(new Label { Text = "Profile Completion", Font = new Font("Segoe UI", 12, FontStyle.Bold), Location = new Point(20, 15), AutoSize = true, BackColor = Color.Transparent });
             
-            Panel pnlProgressBg = new Panel { Location = new Point(25, 55), Size = new Size(800, 12), BackColor = ThemeManager.SecondaryPanelColor };
-            Panel pnlProgressFill = new Panel { Location = new Point(0, 0), Size = new Size((int)(800 * (progress/100.0)), 12), BackColor = ThemeManager.AccentColor };
-            pnlProgressBg.Controls.Add(pnlProgressFill);
-            pnlProfile.Controls.Add(pnlProgressBg);
+            RoundedPanel pbTrack = new RoundedPanel { Location = new Point(20, 45), Size = new Size(800, 15), BackColor = Color.FromArgb(40, 40, 40), BorderRadius = 7, Tag = "IgnoreTheme" };
+            pnlProfile.Controls.Add(pbTrack);
             
-            pnlProfile.Controls.Add(new Label { Text = $"{progress}%", Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = ThemeManager.AccentColor, Location = new Point(840, 48), AutoSize = true, Tag="IgnoreTheme" });
+            int fillWidth = (int)((progress / 100.0) * 800);
+            if (fillWidth > 0)
+            {
+                RoundedPanel pbFill = new RoundedPanel { Location = new Point(0, 0), Size = new Size(fillWidth, 15), BackColor = ThemeManager.AccentColor, BorderRadius = 7, Tag = "IgnoreTheme" };
+                pbTrack.Controls.Add(pbFill);
+            }
+            
+            pnlProfile.Controls.Add(new Label { Text = $"{progress}%", Font = new Font("Segoe UI", 10, FontStyle.Bold), Location = new Point(830, 42), AutoSize = true, BackColor = Color.Transparent });
 
             if (u.Income == 0 || string.IsNullOrEmpty(u.State))
             {
@@ -287,7 +291,7 @@ namespace OfflineGovSchemeSystem.Forms
             int approvedApps = Convert.ToInt32(DBHelper.ExecuteScalar($"SELECT COUNT(*) FROM applications WHERE user_id={u.Id} AND status='Approved'"));
             int expiringSoon = Convert.ToInt32(DBHelper.ExecuteScalar($"SELECT COUNT(*) FROM schemes WHERE application_deadline >= CURRENT_DATE AND application_deadline <= CURRENT_DATE + INTERVAL '15 days'"));
 
-            Panel pnlStats = new Panel { Location = new Point(40, currentY), Size = new Size(960, 140), BackColor = Color.Transparent };
+            Panel pnlStats = new Panel { Location = new Point(30, currentY), Size = new Size(960, 120), BackColor = Color.Transparent, Tag = "IgnoreTheme" };
             pnlOverview.Controls.Add(pnlStats);
             
             pnlStats.Controls.Add(MakeStatCard("Eligible Schemes", eligibleCount.ToString(), ThemeManager.AccentColor, 0));
@@ -319,23 +323,24 @@ namespace OfflineGovSchemeSystem.Forms
                 int daysLeft = Convert.ToInt32(row["days_left"]);
                 Color badgeColor = daysLeft <= 15 ? Color.IndianRed : (daysLeft <= 30 ? Color.Orange : Color.SeaGreen);
 
-                Panel alert = new Panel { Location = new Point(40, currentY), Size = new Size(960, 70), BackColor = ThemeManager.PanelColor };
+                RoundedPanel alert = new RoundedPanel { Location = new Point(30, currentY), Size = new Size(960, 80), BackColor = ThemeManager.PanelColor, BorderRadius = 25 };
                 
-                Panel strip = new Panel { Location = new Point(0,0), Size = new Size(6, 70), BackColor = badgeColor };
+                RoundedPanel strip = new RoundedPanel { Location = new Point(0,0), Size = new Size(8, 80), BackColor = badgeColor, BorderRadius = 5 };
                 alert.Controls.Add(strip);
 
-                alert.Controls.Add(new Label { Text = row["name"].ToString(), Font = new Font("Segoe UI", 12, FontStyle.Bold), Location = new Point(25, 22), AutoSize = true });
+                alert.Controls.Add(new Label { Text = row["name"].ToString(), Font = new Font("Segoe UI", 12, FontStyle.Bold), Location = new Point(25, 25), AutoSize = true, BackColor = Color.Transparent });
                 
-                Label lblBadge = new Label { Text = $"{daysLeft} Days Left", ForeColor = Color.White, BackColor = badgeColor, Font = new Font("Segoe UI", 10, FontStyle.Bold), Location = new Point(700, 22), AutoSize = true, Padding = new Padding(6), Tag="IgnoreTheme" };
-                alert.Controls.Add(lblBadge);
+                RoundedPanel pnlBadge = new RoundedPanel { Location = new Point(660, 20), Size = new Size(130, 40), BackColor = badgeColor, BorderRadius = 20, Tag = "IgnoreTheme" };
+                Label lblBadge = new Label { Text = $"{daysLeft} Days Left", ForeColor = Color.White, Font = new Font("Segoe UI", 10, FontStyle.Bold), AutoSize = false, TextAlign = ContentAlignment.MiddleCenter, Dock = DockStyle.Fill, BackColor = Color.Transparent };
+                pnlBadge.Controls.Add(lblBadge);
+                alert.Controls.Add(pnlBadge);
 
-                Button btnApply = new Button { Text = "Apply Now", Location = new Point(830, 18), Size = new Size(110, 35), BackColor = ThemeManager.AccentColor, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font=new Font("Segoe UI", 10, FontStyle.Bold), Tag="IgnoreTheme", Cursor = Cursors.Hand };
-                btnApply.FlatAppearance.BorderSize = 0;
+                RoundedButton btnApply = new RoundedButton { Text = "Apply Now", Location = new Point(810, 20), Size = new Size(120, 40), BackColor = ThemeManager.AccentColor, ForeColor = ThemeManager.IsDarkMode ? Color.Black : Color.White, BorderRadius = 20, Tag="IgnoreTheme" };
                 btnApply.Click += (s, e) => { new SchemeBrowserForm().Show(); };
                 alert.Controls.Add(btnApply);
 
                 pnlOverview.Controls.Add(alert);
-                currentY += 85;
+                currentY += 100;
             }
 
             // 4. Enhanced Application Cards
@@ -357,22 +362,22 @@ namespace OfflineGovSchemeSystem.Forms
 
             foreach (DataRow row in dtApps.Rows)
             {
-                Panel card = new Panel { Location = new Point(40, currentY), Size = new Size(960, 130), BackColor = ThemeManager.PanelColor };
+                RoundedPanel card = new RoundedPanel { Location = new Point(30, currentY), Size = new Size(960, 120), BackColor = ThemeManager.PanelColor, BorderRadius = 30 };
                 
-                card.Controls.Add(new Label { Text = row["name"].ToString(), Font = new Font("Segoe UI", 14, FontStyle.Bold), Location = new Point(25, 20), AutoSize = true });
+                card.Controls.Add(new Label { Text = row["name"].ToString(), Font = new Font("Segoe UI", 13, FontStyle.Bold), Location = new Point(25, 20), AutoSize = true, BackColor = Color.Transparent });
                 
                 string status = row["status"].ToString();
                 Color sc = status == "Approved" ? Color.SeaGreen : (status == "Rejected" ? Color.IndianRed : Color.Orange);
-                card.Controls.Add(new Label { Text = status.ToUpper(), ForeColor = Color.White, BackColor = sc, Font = new Font("Segoe UI", 9, FontStyle.Bold), Location = new Point(840, 20), AutoSize = true, Padding = new Padding(8, 4, 8, 4), Tag="IgnoreTheme" });
+                card.Controls.Add(new Label { Text = status, ForeColor = Color.White, BackColor = sc, Font = new Font("Segoe UI", 9, FontStyle.Bold), Location = new Point(850, 20), AutoSize = true, Padding = new Padding(8), Tag="IgnoreTheme" });
 
-                card.Controls.Add(new Label { Text = $"Type: {row["scheme_type"]}  •  Category: {row["category"]}", Font = new Font("Segoe UI", 10), Location = new Point(25, 55), AutoSize = true, ForeColor = ThemeManager.SecondaryTextColor });
-                card.Controls.Add(new Label { Text = $"Applied On: {Convert.ToDateTime(row["applied_at"]).ToString("dd MMM yyyy")}", Font = new Font("Segoe UI", 10), Location = new Point(25, 85), AutoSize = true, ForeColor = ThemeManager.SecondaryTextColor });
+                card.Controls.Add(new Label { Text = $"Type: {row["scheme_type"]} | Category: {row["category"]}", Font = new Font("Segoe UI", 10), Location = new Point(25, 55), AutoSize = true, ForeColor = ThemeManager.SecondaryTextColor, BackColor = Color.Transparent });
+                card.Controls.Add(new Label { Text = $"Applied On: {Convert.ToDateTime(row["applied_at"]).ToShortDateString()}", Font = new Font("Segoe UI", 10), Location = new Point(25, 80), AutoSize = true, ForeColor = ThemeManager.SecondaryTextColor, BackColor = Color.Transparent });
                 
-                card.Controls.Add(new Label { Text = $"Disbursement: {row["disbursement_mode"]}", Font = new Font("Segoe UI", 10), Location = new Point(400, 55), AutoSize = true });
-                card.Controls.Add(new Label { Text = $"Helpline: {row["helpline"]}", Font = new Font("Segoe UI", 10, FontStyle.Bold), Location = new Point(400, 85), AutoSize = true, ForeColor = ThemeManager.AccentColor });
+                card.Controls.Add(new Label { Text = $"Disbursement: {row["disbursement_mode"]}", Font = new Font("Segoe UI", 10), Location = new Point(450, 55), AutoSize = true, BackColor = Color.Transparent });
+                card.Controls.Add(new Label { Text = $"Helpline: {row["helpline"]}", Font = new Font("Segoe UI", 10), Location = new Point(450, 80), AutoSize = true, BackColor = Color.Transparent });
 
                 pnlOverview.Controls.Add(card);
-                currentY += 150;
+                currentY += 140;
             }
 
             ThemeManager.ApplyTheme(pnlOverview);
@@ -397,14 +402,9 @@ namespace OfflineGovSchemeSystem.Forms
 
         private Panel MakeStatCard(string title, string value, Color accentColor, int x)
         {
-            Panel card = new Panel { Location = new Point(x, 0), Size = new Size(225, 120), BackColor = ThemeManager.PanelColor };
-            
-            Panel strip = new Panel { Location = new Point(0, 0), Size = new Size(225, 4), BackColor = accentColor };
-            card.Controls.Add(strip);
-
-            card.Controls.Add(new Label { Text = title, Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = ThemeManager.SecondaryTextColor, Location = new Point(20, 25), AutoSize = true });
-            card.Controls.Add(new Label { Text = value, Font = new Font("Segoe UI", 32, FontStyle.Bold), ForeColor = ThemeManager.ForegroundColor, Location = new Point(15, 55), AutoSize = true, Tag="IgnoreTheme" });
-            
+            RoundedPanel card = new RoundedPanel { Location = new Point(x, 0), Size = new Size(225, 110), BackColor = ThemeManager.PanelColor, BorderRadius = 25 };
+            card.Controls.Add(new Label { Text = title, Font = new Font("Segoe UI", 11), ForeColor = ThemeManager.SecondaryTextColor, Location = new Point(20, 20), AutoSize = true, BackColor = Color.Transparent });
+            card.Controls.Add(new Label { Text = value, Font = new Font("Segoe UI", 28, FontStyle.Bold), ForeColor = accentColor, Location = new Point(20, 45), AutoSize = true, Tag="IgnoreTheme", BackColor = Color.Transparent });
             return card;
         }
 

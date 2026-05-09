@@ -52,7 +52,7 @@ namespace OfflineGovSchemeSystem.Forms
             cmbState = MakeCombo(new Point(680, 40), new Size(160, 30), new[] { "Tamil Nadu", "Karnataka", "Maharashtra", "Delhi", "Uttar Pradesh", "Gujarat", "Rajasthan", "Kerala", "West Bengal", "Telangana", "Andhra Pradesh", "All India" }, Program.CurrentUser?.State ?? "Tamil Nadu");
             pnlFilter.Controls.Add(cmbState);
 
-            btnCheck = new Button { Text = "🔍 Check Eligible Schemes", Location = new Point(860, 38), Size = new Size(200, 34), BackColor = ThemeManager.AccentColor, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10, FontStyle.Bold), Cursor = Cursors.Hand, Tag="IgnoreTheme" };
+            btnCheck = new Button { Text = "🔍 Check Eligible Schemes", Location = new Point(880, 38), Size = new Size(200, 34), Anchor = AnchorStyles.Top | AnchorStyles.Right, BackColor = ThemeManager.AccentColor, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10, FontStyle.Bold), Cursor = Cursors.Hand, Tag="IgnoreTheme" };
             btnCheck.FlatAppearance.BorderSize = 0;
             btnCheck.Click += BtnCheck_Click;
             pnlFilter.Controls.Add(btnCheck);
@@ -63,7 +63,8 @@ namespace OfflineGovSchemeSystem.Forms
             dgvResults = new DataGridView
             {
                 Location = new Point(20, 158),
-                Size = new Size(1040, 500),
+                Size = new Size(1060, 500),
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 AllowUserToAddRows = false,
                 ReadOnly = true,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
@@ -100,17 +101,19 @@ namespace OfflineGovSchemeSystem.Forms
                     bool incomeOk = Convert.ToDecimal(row["income_limit"]) == 0 || income <= Convert.ToDecimal(row["income_limit"]);
                     bool genderOk = row["gender"].ToString() == "All" || row["gender"].ToString() == gender;
                     bool casteOk = row["caste"].ToString() == "All" || row["caste"].ToString() == caste;
-                    bool stateOk = row["state"].ToString() == "All India" || row["state"].ToString() == state || state == "All India";
+                    bool stateOk = row["state"].ToString() == "All" || row["state"].ToString() == "All India" || row["state"].ToString() == state || state == "All India";
 
-                    string eligStatus = (ageOk && incomeOk && genderOk && casteOk && stateOk) ? "✅ Eligible" : "❌ Not Eligible";
-                    if (eligStatus.Contains("Eligible")) eligible++;
+                    bool isEligible = ageOk && incomeOk && genderOk && casteOk && stateOk;
+                    string eligStatus = isEligible ? "✅ Eligible" : "❌ Not Eligible";
+                    
+                    if (isEligible) eligible++;
 
                     var dgvRow = dgvResults.Rows[dgvResults.Rows.Add(
                         row["name"], row["category"], row["benefits"],
                         Convert.ToDecimal(row["income_limit"]) == 0 ? "No Limit" : "₹" + row["income_limit"],
                         row["application_deadline"], eligStatus)];
 
-                    dgvRow.DefaultCellStyle.ForeColor = eligStatus.Contains("Eligible")
+                    dgvRow.DefaultCellStyle.ForeColor = isEligible
                         ? Color.SeaGreen
                         : ThemeManager.SecondaryTextColor;
                 }

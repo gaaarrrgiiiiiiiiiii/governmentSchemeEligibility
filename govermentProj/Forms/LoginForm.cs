@@ -22,7 +22,7 @@ namespace OfflineGovSchemeSystem.Forms
         private void InitializeComponent()
         {
             this.SuspendLayout();
-            this.Text = "GovScheme - Login";
+            this.Text = "GovernS - Login";
             this.ClientSize = new System.Drawing.Size(900, 550);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = Color.FromArgb(13, 17, 23);
@@ -64,18 +64,18 @@ namespace OfflineGovSchemeSystem.Forms
             
             var logoIcon = new Label
             {
-                Text = "⚡",
-                Font = new Font("Segoe UI", 36),
+                Text = "GS",
+                Font = new Font("Segoe UI", 30, FontStyle.Bold),
                 ForeColor = Color.FromArgb(46, 160, 67),
                 AutoSize = true,
                 BackColor = Color.Transparent,
-                Location = new Point(22, 16)
+                Location = new Point(22, 22)
             };
             picLogo.Controls.Add(logoIcon);
 
             pnlLeft.Controls.Add(new Label
             {
-                Text = "GovScheme",
+                Text = "GovernS",
                 Font = new Font("Segoe UI", 24, FontStyle.Bold),
                 ForeColor = Color.FromArgb(230, 237, 243),
                 AutoSize = true,
@@ -122,7 +122,7 @@ namespace OfflineGovSchemeSystem.Forms
             btnTogglePass = new Button
             {
                 Text = "👁",
-                Size = new Size(40, 40),
+                Size = new Size(40, 26),
                 Location = new Point(405, 285),
                 BackColor = Color.FromArgb(33, 38, 45),
                 ForeColor = Color.FromArgb(139, 148, 158),

@@ -139,6 +139,12 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="ThemeManager.cs" />
+    <Compile Include="UI\RoundedPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="UI\RoundedButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Forms\CertificateForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -150,7 +156,6 @@
     <Compile Include="Models\User.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-
     <EmbeddedResource Include="Forms\CertificateForm.resx">
       <DependentUpon>CertificateForm.cs</DependentUpon>
     </EmbeddedResource>

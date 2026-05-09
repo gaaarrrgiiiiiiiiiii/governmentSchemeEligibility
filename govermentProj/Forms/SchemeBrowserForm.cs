@@ -46,19 +46,22 @@ namespace OfflineGovSchemeSystem.Forms
             cmbCategory.SelectedIndex = 0;
             pnlFilter.Controls.Add(cmbCategory);
 
-            btnSearch = MakeButton("🔍 Search", new Point(614, 13), new Size(110, 32), ThemeManager.AccentColor);
+            btnSearch = MakeButton("🔍 Search", new Point(730, 13), new Size(110, 32), ThemeManager.AccentColor);
+            btnSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnSearch.Click += (s, e) => LoadSchemes();
             pnlFilter.Controls.Add(btnSearch);
 
-            btnRefresh = MakeButton("↺ Refresh", new Point(734, 13), new Size(110, 32), ThemeManager.SecondaryPanelColor);
+            btnRefresh = MakeButton("↺ Refresh", new Point(850, 13), new Size(110, 32), ThemeManager.SecondaryPanelColor);
+            btnRefresh.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnRefresh.Click += (s, e) => { txtSearch.Text = ""; cmbCategory.SelectedIndex = 0; LoadSchemes(); };
             pnlFilter.Controls.Add(btnRefresh);
 
-            btnApply = MakeButton("✅ Apply", new Point(854, 13), new Size(110, 32), Color.SeaGreen);
+            btnApply = MakeButton("✅ Apply", new Point(970, 13), new Size(110, 32), Color.SeaGreen);
+            btnApply.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             btnApply.Click += BtnApply_Click;
             pnlFilter.Controls.Add(btnApply);
 
-            dgvSchemes = new DataGridView { Location = new Point(0, 56), Size = new Size(660, 644), AllowUserToAddRows = false, ReadOnly = true, SelectionMode = DataGridViewSelectionMode.FullRowSelect, AutoGenerateColumns = false };
+            dgvSchemes = new DataGridView { Location = new Point(20, 76), Size = new Size(640, 604), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, AllowUserToAddRows = false, ReadOnly = true, SelectionMode = DataGridViewSelectionMode.FullRowSelect, AutoGenerateColumns = false };
             dgvSchemes.Columns.Add(new DataGridViewTextBoxColumn { Name = "id", HeaderText = "ID", Width = 40, DataPropertyName = "id" });
             dgvSchemes.Columns.Add(new DataGridViewTextBoxColumn { Name = "name", HeaderText = "Scheme Name", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, DataPropertyName = "name" });
             dgvSchemes.Columns.Add(new DataGridViewTextBoxColumn { Name = "category", HeaderText = "Category", Width = 100, DataPropertyName = "category" });
@@ -67,7 +70,7 @@ namespace OfflineGovSchemeSystem.Forms
             dgvSchemes.SelectionChanged += DgvSchemes_SelectionChanged;
             this.Controls.Add(dgvSchemes);
 
-            pnlDetail = new Panel { Size = new Size(430, 644), Location = new Point(660, 56), BackColor = ThemeManager.PanelColor };
+            pnlDetail = new Panel { Size = new Size(400, 604), Location = new Point(680, 76), Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right, BackColor = ThemeManager.PanelColor };
             this.Controls.Add(pnlDetail);
             pnlDetail.Controls.Add(new Label { Text = "Scheme Details", Font = new Font("Segoe UI", 11, FontStyle.Bold), ForeColor = ThemeManager.ForegroundColor, AutoSize = true, Location = new Point(20, 20) });
 
@@ -77,8 +80,9 @@ namespace OfflineGovSchemeSystem.Forms
                 Font = new Font("Segoe UI", 9),
                 ForeColor = ThemeManager.ForegroundColor,
                 BackColor = ThemeManager.PanelColor,
-                Size = new Size(390, 552),
+                Size = new Size(360, 510),
                 Location = new Point(20, 54),
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 Multiline = true,
                 ReadOnly = true,
                 ScrollBars = ScrollBars.Vertical,

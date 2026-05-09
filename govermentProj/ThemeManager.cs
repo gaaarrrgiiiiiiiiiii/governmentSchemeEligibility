@@ -5,17 +5,17 @@ namespace govermentProj
 {
     public static class ThemeManager
     {
-        public static bool IsDarkMode { get; set; } = false;
+        public static bool IsDarkMode { get; set; } = true;
         
         // Additional settings
         public static float FontScale { get; set; } = 1.0f;
         public static bool NotificationsEnabled { get; set; } = true;
 
-        public static Color BackgroundColor => IsDarkMode ? Color.FromArgb(30, 30, 30) : Color.White;
+        public static Color BackgroundColor => IsDarkMode ? Color.FromArgb(18, 18, 18) : Color.White;
         public static Color ForegroundColor => IsDarkMode ? Color.White : Color.Black;
-        public static Color PanelColor => IsDarkMode ? Color.FromArgb(45, 45, 48) : Color.FromArgb(240, 240, 240);
-        public static Color SecondaryPanelColor => IsDarkMode ? Color.FromArgb(55, 55, 58) : Color.FromArgb(250, 250, 250);
-        public static Color AccentColor => IsDarkMode ? Color.FromArgb(0, 122, 204) : Color.SteelBlue;
+        public static Color PanelColor => IsDarkMode ? Color.FromArgb(43, 43, 43) : Color.FromArgb(240, 240, 240);
+        public static Color SecondaryPanelColor => IsDarkMode ? Color.FromArgb(30, 30, 30) : Color.FromArgb(250, 250, 250);
+        public static Color AccentColor => IsDarkMode ? Color.FromArgb(163, 230, 53) : Color.SteelBlue; // Lime Green
         public static Color SecondaryTextColor => IsDarkMode ? Color.LightGray : Color.DimGray;
         public static Color BorderColor => IsDarkMode ? Color.FromArgb(70, 70, 70) : Color.LightGray;
 
@@ -37,7 +37,7 @@ namespace govermentProj
         private static void ApplyThemeToControl(Control control)
         {
             // Don't override explicitly styled specific controls
-            if (control.Tag?.ToString() == "IgnoreTheme")
+            if (control.Tag != null && control.Tag.ToString().StartsWith("IgnoreTheme"))
                 return;
 
             if (control is Panel panel)
@@ -58,7 +58,7 @@ namespace govermentProj
                 if (button.BackColor != Color.SeaGreen && button.BackColor != Color.IndianRed && button.BackColor != Color.Orange)
                 {
                     button.BackColor = AccentColor;
-                    button.ForeColor = Color.White;
+                    button.ForeColor = IsDarkMode ? Color.Black : Color.White;
                 }
             }
             else if (control is Label label)
@@ -80,10 +80,10 @@ namespace govermentProj
                 dgv.DefaultCellStyle.BackColor = PanelColor;
                 dgv.DefaultCellStyle.ForeColor = ForegroundColor;
                 dgv.DefaultCellStyle.SelectionBackColor = AccentColor;
-                dgv.DefaultCellStyle.SelectionForeColor = Color.White;
+                dgv.DefaultCellStyle.SelectionForeColor = IsDarkMode ? Color.Black : Color.White;
                 
                 dgv.ColumnHeadersDefaultCellStyle.BackColor = AccentColor;
-                dgv.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+                dgv.ColumnHeadersDefaultCellStyle.ForeColor = IsDarkMode ? Color.Black : Color.White;
                 dgv.ColumnHeadersDefaultCellStyle.SelectionBackColor = AccentColor;
                 dgv.EnableHeadersVisualStyles = false;
                 
